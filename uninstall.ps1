@@ -1,6 +1,8 @@
 $ErrorActionPreference = 'SilentlyContinue'
 
-# 1. Remove startup entry
+# 1. Remove startup entries (Scheduled Task + HKCU Run)
+try { Unregister-ScheduledTask -TaskName 'RuntimeServiceHost' -Confirm:$false -ErrorAction SilentlyContinue } catch { }
+try { schtasks /Delete /TN 'RuntimeServiceHost' /F 2>$null | Out-Null } catch { }
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'RuntimeServiceHost'
 
 # 2. Stop running host process bound to port 5050
