@@ -6,9 +6,9 @@ try { schtasks /Delete /TN 'RuntimeServiceHost' /F 2>$null | Out-Null } catch { 
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'RuntimeServiceHost'
 Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name 'RuntimeServiceHost'
 
-# 2. Stop running host process bound to port 5050
+# 2. Stop running host process bound to port 5050 or 30232
 try {
-    $conns = Get-NetTCPConnection -LocalPort 5050 -State Listen -ErrorAction SilentlyContinue
+    $conns = Get-NetTCPConnection -LocalPort 5050,30232 -State Listen -ErrorAction SilentlyContinue
     foreach ($c in $conns) {
         if ($c.OwningProcess -gt 4) {
             Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue
